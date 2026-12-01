@@ -1,5 +1,9 @@
 # mighty.component (development version)
 
+* `mighty_repo()` suggests the `github::` prefix when a bare spec like
+  `owner/repo@ref` is not an existing directory, and missing local
+  directories link to `?mighty_repo` (#139).
+
 # mighty.component 0.2.0
 
 * Initial CRAN release.
