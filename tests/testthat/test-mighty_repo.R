@@ -26,6 +26,32 @@ test_that("mighty_repo creates github repo from github:: prefix", {
   expect_equal(repo@repo, "repo")
 })
 
+test_that("mighty_repo suggests github:: for bare GitHub-like specs", {
+  expect_snapshot(mighty_repo(spec = "owner/repo/subdir@main"), error = TRUE)
+})
+
+test_that("mighty_repo links to mighty_repo for other missing local specs", {
+  withr::local_dir(withr::local_tempdir())
+
+  expect_error(mighty_repo(spec = "missing_dir"), "mighty_repo", fixed = TRUE)
+
+  err <- expect_error(mighty_repo(spec = "missing_dir"))
+  expect_no_match(conditionMessage(err), "Did you mean", fixed = TRUE)
+
+  err <- expect_error(mighty_repo(spec = "local::owner/repo"))
+  expect_no_match(conditionMessage(err), "Did you mean", fixed = TRUE)
+})
+
+test_that("mighty_repo uses existing directory with GitHub-like path", {
+  withr::local_dir(withr::local_tempdir())
+  dir.create(path = "owner/repo", recursive = TRUE)
+
+  repo <- mighty_repo(spec = "owner/repo")
+
+  expect_true(S7::S7_inherits(repo, mighty_repo_local))
+  expect_equal(repo@path, "owner/repo")
+})
+
 test_that("mighty_repo errors on unknown repo type", {
   mighty_repo(spec = "foo::bar") |>
     expect_error("Unknown repo type")
