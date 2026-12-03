@@ -37,6 +37,30 @@ mighty_repo <- function(spec) {
 
   path <- sub(pattern = "^[^:]*::", replacement = "", x = spec)
 
+  is_github_like <- !grepl(pattern = "::", x = spec, fixed = TRUE) &&
+    grepl(
+      pattern = "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+(/[^@]+)?(@.+)?$",
+      x = spec,
+      perl = TRUE
+    )
+
+  if (is_github_like) {
+    return(
+      rlang::try_fetch(
+        mighty_repo_local(path = path),
+        error = \(e) {
+          cli::cli_abort(
+            c(
+              "Spec {.val {spec}} can't be used as a local repo.",
+              i = "Did you mean {.val github::{spec}}?"
+            ),
+            parent = e
+          )
+        }
+      )
+    )
+  }
+
   switch(
     EXPR = type,
     local = mighty_repo_local(path = path),

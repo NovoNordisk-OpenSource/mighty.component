@@ -31,7 +31,10 @@ mighty_repo_local <- S7::new_class(
 #' @noRd
 validate_local <- function(self) {
   if (!dir.exists(self@path)) {
-    paste("Directory", self@path, "does not exist")
+    cli::format_inline(
+      "Directory {.path {self@path}} does not exist. ",
+      "See {.help mighty.component::mighty_repo} for repo specs."
+    )
   }
 }
 

@@ -3,6 +3,9 @@ test_that("mighty_repo_local errors when path does not exist", {
 
   mighty_repo_local(path = path) |>
     expect_error("Directory .* does not exist")
+
+  mighty_repo_local(path = path) |>
+    expect_error("mighty_repo", fixed = TRUE)
 })
 
 test_that("mighty_repo_local requires path to be a single non-empty string", {
