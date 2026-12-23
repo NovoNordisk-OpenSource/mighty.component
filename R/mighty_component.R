@@ -172,9 +172,10 @@ ms_initialize <- function(template, id, self, private) {
   private$.depends <- get_tags(template, "depends") |>
     tags_to_depends()
   private$.outputs <- get_tags(template, "outputs")
+  code_line <- get_code_line(template)
   private$.code <- utils::tail(
     x = template,
-    n = -grep(pattern = "^#' @code", template)[[1]]
+    n = -code_line
   )
   private$.template <- template
   invisible(self)
@@ -208,6 +209,20 @@ get_tag <- function(template, tag) {
   }
 
   cli::cli_abort("Multiple or no matches found for tag: {tag}")
+}
+
+#' @noRd
+get_code_line <- function(template, call = rlang::caller_env()) {
+  code_lines <- grep(pattern = "^#' *@code([[:space:]]|$)", x = template)
+
+  if (length(code_lines) != 1L) {
+    cli::cli_abort(
+      "Template must contain exactly one {.code @code} tag; found {length(code_lines)}.",
+      call = call
+    )
+  }
+
+  code_lines
 }
 
 #' @noRd
@@ -397,9 +412,9 @@ parse_subset_marker <- function(domain) {
 
 #' @noRd
 wrap_subset_marker <- function(template, marker) {
-  code_start <- grep(pattern = "^#' @code", x = template)[[1]] + 1
-  header <- utils::head(x = template, n = code_start - 1)
-  code <- utils::tail(x = template, n = -(code_start - 1))
+  code_line <- get_code_line(template)
+  header <- utils::head(x = template, n = code_line)
+  code <- utils::tail(x = template, n = -code_line)
 
   token_pattern <- "(\\{\\{\\{?\\s*domain\\s*\\}\\}\\}?)"
   domain <- "{{{domain}}}"
