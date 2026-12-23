@@ -135,6 +135,74 @@ test_that("@origin and @method are required", {
     expect_error(regexp = "Multiple or no matches found for tag: method")
 })
 
+test_that("@code tag must appear exactly once", {
+  template <- c(
+    "#' @title Code tag example",
+    "#' @description Example.",
+    "#' @param domain `character` Name of the domain",
+    "#' @type column",
+    "#' @origin Derived",
+    "#' @method Constant",
+    "#' @outputs MYCOL",
+    "{{{domain}}}$MYCOL <- 1"
+  )
+
+  mighty_component$new(template = template, id = "test") |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 0\\."
+    )
+
+  mighty_component$new(
+    template = append(template, c("#' @code", "#' @code"), 7),
+    id = "test"
+  ) |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 2\\."
+    )
+
+  mighty_component$new(
+    template = append(template, "#' @code_extra", 7),
+    id = "test"
+  ) |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 0\\."
+    )
+
+  mighty_component$new(
+    template = append(template, "#' @code   ", 7),
+    id = "test"
+  ) |>
+    expect_no_condition()
+
+  f_none <- withr::local_tempfile(fileext = ".mustache", lines = template)
+  get_rendered_component(f_none, list(domain = "ADSL")) |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 0\\."
+    )
+
+  f_two <- withr::local_tempfile(
+    fileext = ".mustache",
+    lines = append(template, c("#' @code", "#' @code"), 7)
+  )
+  get_rendered_component(f_two, list(domain = "ADSL")) |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 2\\."
+    )
+
+  wrap_subset_marker(template, list(domain = "ADSL", subset = "TRUE")) |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 0\\."
+    )
+
+  wrap_subset_marker(
+    append(template, c("#' @code", "#' @code"), 7),
+    list(domain = "ADSL", subset = "TRUE")
+  ) |>
+    expect_error(
+      regexp = "Template must contain exactly one `@code` tag; found 2\\."
+    )
+})
+
 test_that("get_tags", {
   get_tag(template = "#' @mytag content", tag = "mytag") |>
     expect_equal("content")
